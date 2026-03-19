@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W.D. GANN • CURRENCY DASHBOARD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: #0b1017;
+            background-image: radial-gradient(circle at 10% 20%, rgba(25, 45, 60, 0.4) 0%, transparent 30%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* currency slicer – dark themed */
+        .slicer-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: #0f1c26;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid #3f5e4c;
+            box-shadow: 0 8px 18px -8px #00000080;
+            backdrop-filter: blur(4px);
+            width: fit-content;
+            margin-left: auto;
+        }
+
+        .slicer-label {
+            color: #c9d9b6;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            font-size: 1rem;
+        }
+
+        .currency-select {
+            background: #1e2e3a;
+            border: 1px solid #568b7a;
+            border-radius: 40px;
+            padding: 0.6rem 2rem 0.6rem 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #cdf2e6;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364c2d1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2rem;
+        }
+
+        .currency-select option {
+            background: #13212b;
+            color: #e0f2e0;
+            font-weight: 400;
+        }
+
+        .currency-select:hover {
+            border-color: #fadf77;
+        }
+
+        /* main header with gradient */
+        .main-header {
+            margin-bottom: 2.5rem;
+            text-align: left;
+            border-left: 6px solid transparent;
+            border-image: linear-gradient(180deg, #f5e56b, #ffffff);
+            border-image-slice: 1;
+            padding-left: 1.8rem;
+        }
+
+        .main-header h1 {
+            font-size: 2.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(130deg, #ffd966, #ffffff, #ffecaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 10px rgba(255,215,0,0.3);
+        }
+
+        .main-header .sub {
+            color: #7f8fa6;
+            font-size: 1.1rem;
+            margin-top: 0.4rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            border-bottom: 1px dashed #2f3b4e;
+            padding-bottom: 0.75rem;
+        }
+
+        /* card grid */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+
+        /* card styling */
+        .rule-card {
+            background: #18212b;
+            border-radius: 24px;
+            box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 0, 0.1) inset;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(2px);
+        }
+
+        .rule-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 35px -12px #000000dd, 0 0 0 1px #ffd96677 inset;
+        }
+
+        .card-header {
+            background: linear-gradient(115deg, #f3ce56, #fff9e6, #fde486);
+            padding: 1rem 1.5rem;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            border-bottom: 2px solid #3a4a5e;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0e1a24;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header h2 span {
+            background: #1f2d3a;
+            color: #fadf77;
+            font-size: 1rem;
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-left: 8px;
+            font-weight: 500;
+            box-shadow: inset 0 0 4px #00000055;
+        }
+
+        .card-content {
+            padding: 1.5rem 1.5rem 1.8rem 1.5rem;
+            background: #131c26;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .rule-desc {
+            color: #a8b57c;  /* olive green */
+            font-size: 0.95rem;
+            line-height: 1.5;
+            font-weight: 400;
+            border-left: 2px solid #3e6b5e;
+            padding-left: 0.9rem;
+        }
+
+        .example-box {
+            background: #0f1a21;
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            border: 1px solid #2a4a4f;
+            box-shadow: inset 0 2px 5px #00000033;
+        }
+
+        .example-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            background: #1e3b3f;
+            color: #bfd9b0;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            margin-bottom: 0.6rem;
+        }
+
+        .example-numbers {
+            color: #64c2d1;  /* ocean blue */
+            font-weight: 500;
+            font-size: 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.5rem 1rem;
+        }
+
+        .num {
+            background: #0e2a30;
+            padding: 0.2rem 0.7rem;
+            border-radius: 24px;
+            color: #8de4f0;
+            font-weight: 600;
+            font-size: 1.2rem;
+            border: 1px solid #3182a0;
+            display: inline-block;
+        }
+
+        .footnote {
+            color: #608b7c;
+            font-size: 0.85rem;
+            font-style: italic;
+            margin-top: 0.3rem;
+            border-top: 1px dotted #2e4c55;
+            padding-top: 0.5rem;
+        }
+
+        /* disclaimer */
+        .disclaimer {
+            background: #0f1b24;
+            border-radius: 40px;
+            padding: 1.5rem 2rem;
+            border: 1px solid #515f3b;
+            color: #b0bd98;
+            font-size: 0.95rem;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 5px 20px #00000060;
+            backdrop-filter: blur(4px);
+        }
+
+        .disclaimer strong {
+            color: #fadf77;
+            font-weight: 600;
+        }
+
+        .footer-note {
+            color: #3a5f6b;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- currency slicer with default INR -->
+        <div class="slicer-container">
+            <span class="slicer-label">📀 currency</span>
+            <select id="currencySelect" class="currency-select">
+                <option value="₹" selected>INR (₹)</option>
+                <option value="$">USD ($)</option>
+                <option value="€">EUR (€)</option>
+                <option value="£">GBP (£)</option>
+                <option value="¥">JPY (¥)</option>
+                <option value="C$">CAD (C$)</option>
+                <option value="A$">AUD (A$)</option>
+                <option value="CHF">CHF (CHF)</option>
+                <option value="¥">CNY (¥)</option>
+            </select>
+        </div>
+
+        <div class="main-header">
+            <h1>⚡ W.D. GANN · RULES DASHBOARD</h1>
+            <div class="sub">price & time · live currency switcher · dark edition</div>
+        </div>
+
+        <div class="rules-grid">
+            <!-- CARD 1 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📈 RULE 1 <span>weekly high friday</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">If the high of the entire week is made on Friday → expect higher prices next week.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Week high <span class="num">154.20</span> on Friday · next week high <span class="num">162.80</span> (+5.6%)</div>
+                        <div class="footnote">Friday high confirmed strength.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📉 RULE 2 <span>weekly low friday</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">If the low of the week occurs on Friday → expect much lower prices next week.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Week low <span class="num">78.50</span> on Friday · next week low <span class="num">72.30</span> (-7.9%)</div>
+                        <div class="footnote">Friday breakdown signal.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📅 RULE 3 <span>uptrend low tuesday</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">In a strongly uptrending market, weekly low is achieved on Tuesday.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Low on Tuesday <span class="num">45.60</span> · week closed at <span class="num">52.10</span></div>
+                        <div class="footnote">Tuesday marked the only pullback.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📅 RULE 4 <span>downtrend high wed</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">If main trend is down, weekly highs are generally made on Wednesday.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">High on Wednesday <span class="num">89.30</span> · week low <span class="num">81.20</span></div>
+                        <div class="footnote">Wednesday resistance held.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🚀 RULE 5 <span>cross 4‑week high</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Price crosses the high of the last four weeks → advance indication of more higher prices.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">4‑week high <span class="num">210.45</span> · price crosses → next day <span class="num">218.90</span></div>
+                        <div class="footnote">Continuation followed.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 6 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>⚠️ RULE 6 <span>break 4‑week low</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Price breaches the low of the last four weeks → advance indication of more lower prices.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">4‑week low <span class="num">67.80</span> · price broke → next day <span class="num">64.25</span></div>
+                        <div class="footnote">Downside acceleration.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 7 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📉 RULE 7 <span>30 DMA break</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Uptrend: price breaks 30 DMA & stays below 2 days → great correction ahead (vice‑versa).</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">30 DMA = <span class="num">125.50</span> · 2 days below → drop to <span class="num">118.00</span></div>
+                        <div class="footnote">Correction deepened after 2 days.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 8 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🔄 RULE 8 <span>5 up / 3 down</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Rise 5 consecutive days → correction likely lasts 3 days (ratio 5:3).</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">5‑day rise: <span class="num">100</span> → <span class="num">115</span> · 3‑day correction: <span class="num">115</span> → <span class="num">108</span></div>
+                        <div class="footnote">Retraced ~47% of the gain.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 9 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🧱 RULE 9 <span>100 / 100% resistance</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Rise from a level; Rs.100 or 100% gain (whichever earlier) becomes strong resistance.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">From <span class="num">50</span> to <span class="num">100</span> (+100%) → resistance at <span class="num">100</span>, reversed to <span class="num">95</span></div>
+                        <div class="footnote">100% level rejected price.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 10 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🎯 RULE 10 <span>3‑day high breakout</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Cross high of last 3 days → higher prices on 4th day. Buy with SL $3 below 3‑day high.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Last 3 highs: <span class="num">75.20</span> · <span class="num">76.10</span> · <span class="num">77.00</span><br>Cross <span class="num">77.00</span> → 4th day high <span class="num">79.50</span> (buy ~77.10, SL 74.00)</div>
+                        <div class="footnote">Risk defined, target exceeded.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 11 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🧩 RULE 11 <span>correction magnitude</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">If subsequent correction > previous (price & time) → trend change advance indication.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">1st: -5% in 2d · 2nd: -8% in 4d → larger drop → trend reversal confirmed.</div>
+                        <div class="footnote">Time & price expansion.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 12 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🏦 RULE 12 <span>50% support</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">50% of last highest selling price is strong support. Below that: not useful for investment.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Last high sell <span class="num">200</span> → 50% support = <span class="num">100</span>. Stock at <span class="num">95</span> → below support.</div>
+                        <div class="footnote">Avoid investment below 100.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 13 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📏 RULE 13 <span>9 up / 5 down</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">9 consecutive days up → high probability of 5-day correction (ratio 9:5).</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">9‑day rise: <span class="num">50</span> → <span class="num">70</span> · then 5‑day drop: <span class="num">70</span> → <span class="num">63</span></div>
+                        <div class="footnote">Correction 35% of the move.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 14 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🔁 RULE 14 <span>double/triple bottom monthly</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Don’t ignore double/triple bottom on monthly chart (gap ≥6 months) – mid‑term investment signal.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Double bottom at <span class="num">120</span> (7 months gap) → rose to <span class="num">150</span></div>
+                        <div class="footnote">Accumulation confirmed.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 15 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>🔻 RULE 15 <span>double/triple top monthly</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Double/triple top on monthly (≥6 months gap) – not right place to enter, price may fall.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Double top <span class="num">300</span> (8 months gap) → fell to <span class="num">250</span></div>
+                        <div class="footnote">Resistance respected.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 16 (fixed range without $ inside) -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📊 RULE 16 <span>volume spike in chop</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Choppy/consolidation phase: sudden volume spike → trend likely to change.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Range <span class="num">40</span>–<span class="num">42</span> for 2wk · volume spike 2M → breakout to <span class="num">45</span></div>
+                        <div class="footnote">Volume foreshadowed move.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 17 -->
+            <div class="rule-card">
+                <div class="card-header"><h2>📆 RULE 17 <span>quarterly break</span></h2></div>
+                <div class="card-content">
+                    <div class="rule-desc">Quarterly chart: price crosses last quarter’s high/low → early indication trend reversal.</div>
+                    <div class="example-box">
+                        <div class="example-label">📊 REAL EXAMPLE</div>
+                        <div class="example-numbers">Crossed last quarter high <span class="num">85</span> → next quarter rose to <span class="num">95</span></div>
+                        <div class="footnote">Quarterly breakout.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DISCLAIMER -->
+        <div class="disclaimer">
+            <strong>DISCLAIMER:</strong> THIS IS ONLY AN EDUCATIONAL DASHBOARD, NOT A BUY/SELL RECOMMENDATION. PLEASE CONSULT WITH REGISTERED FINANCIAL CONSULTANT BEFORE INVESTING.
+        </div>
+        <div class="footer-note">
+            ⚡ numbers are simulated real examples based on W.D. Gann rules · currency selector updates all price points
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Get all elements with class 'num'
+            const numElements = document.querySelectorAll('.num');
+            // Store original numeric values (without any symbol)
+            const originalValues = [];
+            numElements.forEach(el => {
+                // Extract just the number (remove any non-numeric except dot and minus)
+                let raw = el.textContent.trim();
+                // If by chance there's still a currency symbol, strip it
+                let num = raw.replace(/[^0-9.-]/g, '');
+                originalValues.push(num);
+                // Replace text with clean number (so it's ready for prefix)
+                el.textContent = num;
+            });
+
+            // Reference to select
+            const selectEl = document.getElementById('currencySelect');
+
+            // Function to update all .num with chosen currency symbol
+            function updateCurrency(symbol) {
+                const nums = document.querySelectorAll('.num');
+                nums.forEach((el, index) => {
+                    // Use original numeric value from array
+                    el.textContent = symbol + originalValues[index];
+                });
+            }
+
+            // Set default INR on page load
+            updateCurrency('₹');
+
+            // Listen for changes
+            selectEl.addEventListener('change', function(e) {
+                updateCurrency(e.target.value);
+            });
+        })();
+    </script>
+</body>
+</html>
